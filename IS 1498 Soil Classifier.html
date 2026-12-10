@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IS 1498 Soil Classifier</title>
+<meta name="claude:search" content="Soil classification calculator following IS 1498:1970, the Indian Standard system. Enter sieve analysis, liquid limit and plasticity index to get the group symbol (GW, SC, CH, CL-ML and so on) with step-by-step working. Clean card layout with built-in demo soils. Similar to a USCS soil classifier.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf9f6;--card:#fff;--tx:#1f1f1c;--mu:#6b6a63;--bd:#dcdad2;--ac:#9a4a1f;--acx:#fff;--ok:#eef3e8;--er:#fbe9e6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b19;--card:#262522;--tx:#ecebe5;--mu:#a3a199;--bd:#3d3b36;--ac:#e0895a;--acx:#1c1b19;--ok:#2a3024;--er:#3b2420}}
+:root[data-theme="dark"]{--bg:#1c1b19;--card:#262522;--tx:#ecebe5;--mu:#a3a199;--bd:#3d3b36;--ac:#e0895a;--acx:#1c1b19;--ok:#2a3024;--er:#3b2420}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:8px 0 2px}
+.sub{color:var(--mu);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:0 0 10px}
+.row{display:flex;gap:8px;margin-bottom:6px;align-items:center}
+input[type=number],select{flex:1;min-width:0;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+label{display:block;font-size:.85rem;color:var(--mu)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--tx)}
+button{font:inherit;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:9px 12px;cursor:pointer}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);width:100%;font-weight:600;padding:12px}
+.x{flex:0 0 auto;padding:9px 12px}
+#res{display:none}
+.hint{margin:8px 0 0;font-size:.9rem;color:var(--ac);font-weight:600}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sym{font-size:2.4rem;font-weight:700;color:var(--ac);line-height:1.1}
+.box{padding:10px 12px;border-radius:8px;background:var(--ok);margin-bottom:10px}
+.box.e{background:var(--er)}
+ol{margin:6px 0 0;padding-left:20px;font-size:.88rem;color:var(--mu)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;font-size:.85rem}
+.stats div{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 8px}
+.stats b{display:block;font-size:1rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Soil Classifier · IS 1498:1970</h1>
+<p class="sub">Enter sieve analysis and Atterberg limits to get the group symbol with working.</p>
+
+<div class="card"><h2>Method</h2>
+<select id="mode"><option value="step">Step by step (enter values directly)</option><option value="table">Full sieve table</option></select></div>
+
+<div id="stp">
+<div class="card"><h2>Step 1 · Coarse or fine?</h2>
+<label for="f75">% passing 75 µm sieve</label><input id="f75" type="number" step="any" inputmode="decimal"><p class="hint" id="h1"></p></div>
+<div class="card" id="s2"><h2>Step 2 · Gravel or sand?</h2>
+<label for="f475">% passing 4.75 mm sieve</label><input id="f475" type="number" step="any" inputmode="decimal"><p class="hint" id="h2"></p></div>
+<div class="card" id="s3"><h2>Step 3 · Well or poorly graded?</h2>
+<div class="three"><div><label for="d10">D10 (mm)</label><input id="d10" type="number" step="any" inputmode="decimal"></div><div><label for="d30">D30 (mm)</label><input id="d30" type="number" step="any" inputmode="decimal"></div><div><label for="d60">D60 (mm)</label><input id="d60" type="number" step="any" inputmode="decimal"></div></div><p class="sub" style="margin:10px 0 6px">Or enter Cu and Cc directly:</p><div class="two"><div><label for="cu">Cu</label><input id="cu" type="number" step="any" inputmode="decimal"></div><div><label for="cc">Cc</label><input id="cc" type="number" step="any" inputmode="decimal"></div></div><p class="hint" id="h3"></p></div>
+</div>
+
+<div class="card" id="dem">
+<h2>Load a demo soil</h2>
+<select id="demo"><option value="">Choose a sample…</option></select>
+</div>
+
+<div class="card" id="sv">
+<h2>Sieve analysis</h2>
+<div class="row"><label style="flex:1">Sieve size (mm)</label><label style="flex:1">% finer</label><span style="width:44px"></span></div>
+<div id="rows"></div>
+<button id="add">+ Add sieve</button>
+</div>
+
+<div class="card" id="atb">
+<h2>Plasticity · Atterberg limits</h2>
+<div class="two">
+<div><label for="wl">Liquid limit WL (%)</label><input id="wl" type="number" step="any" inputmode="decimal"></div>
+<div><label for="pi">Plasticity index PI (%)</label><input id="pi" type="number" step="any" inputmode="decimal"></div>
+</div>
+<div style="margin-top:10px"><label for="pl">Plastic limit PL (%), optional: PI = WL − PL is used if PI is blank</label><input id="pl" type="number" step="any" inputmode="decimal"></div><p class="sub" style="margin:6px 0 0">Leave all blank for non-plastic soil.</p><p class="hint" id="h4"></p>
+<label class="chk"><input type="checkbox" id="org"> Organic soil (oven-dried WL &lt; 0.75 × undried WL)</label>
+<label class="chk"><input type="checkbox" id="peat"> Peat (fibrous, highly organic)</label>
+</div>
+
+<button class="p" id="go">Classify soil</button>
+
+<div class="card" id="res" style="margin-top:12px">
+<div id="out"></div>
+</div>
+</main>
+<script>
+const N={GW:"Well graded gravel",GP:"Poorly graded gravel",GM:"Silty gravel",GC:"Clayey gravel",SW:"Well graded sand",SP:"Poorly graded sand",SM:"Silty sand",SC:"Clayey sand",ML:"Silt of low compressibility",MI:"Silt of intermediate compressibility",MH:"Silt of high compressibility",CL:"Clay of low plasticity",CI:"Clay of intermediate plasticity",CH:"Clay of high plasticity",
+"CL-ML":"Silty clay (hatched zone of plasticity chart)",OL:"Organic silt or clay, low plasticity",OI:"Organic clay, intermediate plasticity",OH:"Organic clay or silt, high plasticity",Pt:"Peat and other highly organic soils"};
+const DEMO=[
+["Soil 1 · clean gravel",[[80,100],[40,85],[20,65],[10,45],[4.75,30],[2,20],[0.425,8],[0.15,3],[0.075,2]],"","",0],
+["Soil 2 · uniform fine sand",[[4.75,100],[2,98],[0.425,60],[0.15,10],[0.075,3]],"","",0],
+["Soil 3 · silty sand",[[4.75,100],[2,92],[0.425,65],[0.15,40],[0.075,30]],30,3,0],
+["Soil 4 · clayey sand",[[4.75,98],[2,90],[0.425,62],[0.15,38],[0.075,25]],40,18,0],
+["Soil 5 · fat clay",[[4.75,100],[0.425,98],[0.075,90]],65,35,0],
+["Soil 6 · intermediate silt",[[4.75,100],[0.425,96],[0.075,80]],42,8,0],
+["Soil 7 · silty clay",[[4.75,100],[0.425,97],[0.075,75]],28,6,0],
+["Soil 8 · gravel, 8% clayey fines",[[80,100],[40,80],[20,60],[10,42],[4.75,30],[2,20],[0.425,12],[0.15,9],[0.075,8]],38,16,0]];
+const $=id=>document.getElementById(id);
+const lg=Math.log10;
+function clean(d){d=d.map(r=>[+r[0],+r[1]]).sort((a,b)=>b[0]-a[0]);
+ if(d.length<2)throw Error("Enter at least two sieve readings.");
+ for(let i=0;i<d.length;i++){if(!(d[i][0]>0)||!(d[i][1]>=0&&d[i][1]<=100))throw Error("Sieve sizes must be positive and % finer between 0 and 100.");
+  if(i&&d[i][0]===d[i-1][0])throw Error("Sieve size "+d[i][0]+" mm entered twice.");
+  if(i&&d[i][1]>d[i-1][1]+1e-9)throw Error("% finer rises as size decreases ("+d[i-1][0]+" to "+d[i][0]+" mm). Check the data.");}
+ return d}
+function finer(d,s){for(const r of d)if(Math.abs(r[0]-s)<1e-9)return r[1];
+ if(s>d[0][0])return Math.min(d[0][1],100);if(s<d[d.length-1][0])return null;
+ for(let i=0;i<d.length-1;i++){const[a,p]=d[i],[b,q]=d[i+1];if(b<s&&s<a){const f=(lg(s)-lg(b))/(lg(a)-lg(b));return q+f*(p-q)}}return null}
+function diam(d,p){const same=d.filter(r=>Math.abs(r[1]-p)<1e-9);if(same.length)return Math.min(...same.map(r=>r[0]));
+ for(let i=0;i<d.length-1;i++){const[a,x]=d[i],[b,y]=d[i+1];if(y<p&&p<x){const f=(p-y)/(x-y);return Math.pow(10,lg(b)+f*(lg(a)-lg(b)))}}return null}
+const aLine=w=>0.73*(w-20);
+function pcls(w,p){if(w==null||p==null||p<4)return"M";if(p<aLine(w)-1e-9)return"M";return p<=7?"CL-ML":"C"}
+const comp=w=>w<35?"L":w<=50?"I":"H";
+function classify(raw,wl,pi,org,peat){
+ const log=[];if(peat)return{sym:"Pt",log:["Flagged as peat, so Pt."]};
+ const d=clean(raw),p475=finer(d,4.75),p075=finer(d,0.075);
+ if(p475==null||p075==null)throw Error("Sieve data must reach 4.75 mm and 0.075 mm (or finer).");
+ if(wl!=null&&pi==null)throw Error("Enter PI along with WL, or leave both blank.");
+ return core({gr:100-p475,sa:p475-p075,fi:p075,D10:diam(d,10),D30:diam(d,30),D60:diam(d,60),wl,pi,org,peat,log})}
+function core(o){const{gr,sa,fi,D10,D30,D60,wl,pi,org,peat,log}=o;
+ 
+ const Cu=o.Cu!=null?o.Cu:(D10&&D60?D60/D10:null),Cc=o.Cc!=null?o.Cc:(D10&&D30&&D60?D30*D30/(D10*D60):null);
+ const g={gr,sa,fi,Cu,Cc};
+ log.push(`Gravel ${gr.toFixed(1)}%, sand ${sa.toFixed(1)}%, fines (&lt;75 µm) ${fi.toFixed(1)}%.`);
+ if(fi>=50){log.push("Fines ≥ 50%, so fine-grained soil.");let sym;
+  if(wl==null){sym=org?"OL":"ML";log.push("Non-plastic, so silt (M) of low compressibility.")}
+  else{const c=comp(wl),k=pcls(wl,pi);log.push(`WL ${wl}, PI ${pi}; A-line PI at this WL is ${aLine(wl).toFixed(2)}; compressibility ${c}.`);
+   if(org){sym="O"+c;log.push("Organic soil, so O group.")}
+   else if(k==="CL-ML"){sym="CL-ML";log.push("On or above A-line with 4 ≤ PI ≤ 7: hatched zone, CL-ML.")}
+   else{sym=k+c;log.push(k==="C"?"On or above A-line and PI &gt; 7: clay (C).":"Below A-line or PI &lt; 4: silt (M).")}}
+  return{sym,log,g}}
+ const gs=gr/(gr+sa)*100,M=gs>50?"G":"S";
+ log.push(`Fines &lt; 50%, so coarse-grained. Gravel is ${gs.toFixed(1)}% of the coarse fraction, so ${M==="G"?"gravel (G)":"sand (S)"}.`);
+ const grad=()=>{if(Cu==null||Cc==null)throw Error("Enter Cu and Cc, or D10, D30 and D60 (or add finer sieve readings).");
+  const m=M==="G"?4:6,w=Cu>=m&&Cc>=1&&Cc<=3;
+  log.push(`${D10&&D30&&D60?`D10 ${D10.toFixed(4)}, D30 ${D30.toFixed(4)}, D60 ${D60.toFixed(4)} mm; `:""}Cu ${Cu.toFixed(2)}, Cc ${Cc.toFixed(2)}. Needs Cu ≥ ${m} and 1 ≤ Cc ≤ 3, so ${w?"well":"poorly"} graded.`);
+  return M+(w?"W":"P")};
+ const fs=()=>{const k=pcls(wl,pi);log.push(wl==null?"Non-plastic fines, so M.":`Fines: WL ${wl}, PI ${pi}, A-line PI ${aLine(wl).toFixed(2)}, so ${k}.`);
+  return k==="CL-ML"?[M+"M",M+"C"]:[M+k]};
+ let sym;
+ if(fi<5){sym=grad();log.push("Fines &lt; 5%: classify on gradation only.")}
+ else if(fi<=12){log.push("Fines 5 to 12%: dual symbol (gradation, then fines).");const a=grad(),b=fs();sym=a+"-"+b.join("/")}
+ else{log.push("Fines &gt; 12%: classify on plasticity of fines.");const b=fs();sym=b.join("-")}
+ return{sym,log,g}}
+function desc(s){if(N[s])return N[s];return s.replace("/","-").split("-").map(x=>N[x]||x).join(" / ")+" (borderline, dual symbol)"}
+
+function addRow(s="",p=""){const r=document.createElement("div");r.className="row";
+ r.innerHTML='<input type="number" step="any" inputmode="decimal" placeholder="mm" value="'+s+'"><input type="number" step="any" inputmode="decimal" placeholder="%" value="'+p+'"><button class="x" aria-label="Remove sieve">✕</button>';
+ r.querySelector("button").onclick=()=>r.remove();$("rows").appendChild(r)}
+function load(i){const t=DEMO[i];$("rows").innerHTML="";t[1].forEach(x=>addRow(x[0],x[1]));
+ $("wl").value=t[2];$("pi").value=t[3];$("org").checked=!!t[4];$("peat").checked=false;$("res").style.display="none"}
+DEMO.forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t[0];$("demo").appendChild(o)});
+$("demo").onchange=e=>{if(e.target.value!=="")load(+e.target.value)};
+$("add").onclick=()=>addRow();
+$("go").onclick=()=>{const out=$("out");$("res").style.display="block";
+ try{const step=$("mode").value==="step";const raw=[...$("rows").children].map(r=>[...r.querySelectorAll("input")].map(i=>i.value)).filter(r=>r[0]!==""||r[1]!=="");
+  if(!step&&raw.some(r=>r[0]===""||r[1]===""))throw Error("Fill in both size and % finer for every sieve row.");
+  const w=$("wl").value===""?null:+$("wl").value,p=$("pi").value!==""?+$("pi").value:($("pl").value!==""&&$("wl").value!==""?+$("wl").value-+$("pl").value:null);
+  const r=step?stepClassify(w,p):classify(raw,w,p,$("org").checked,$("peat").checked);
+  let h='<div class="box"><div class="sym">'+r.sym+'</div><div>'+desc(r.sym)+'</div></div>';
+  if(r.g){const f=v=>v==null?"–":v.toFixed(2);
+   h+='<div class="stats"><div>Gravel<b>'+r.g.gr.toFixed(1)+'%</b></div><div>Sand<b>'+r.g.sa.toFixed(1)+'%</b></div><div>Fines<b>'+r.g.fi.toFixed(1)+'%</b></div><div>Cu<b>'+f(r.g.Cu)+'</b></div><div>Cc<b>'+f(r.g.Cc)+'</b></div></div>'}
+  if(w!=null&&r.g&&r.g.fi>=5)h+='<div class="stats"><div>WL<b>'+w+'%</b></div><div>PI<b>'+(+p).toFixed(1)+'%</b></div><div>A-line PI<b>'+aLine(w).toFixed(1)+'%</b></div></div>';h+='<h2>Working</h2><ol>'+r.log.map(l=>"<li>"+l+"</li>").join("")+"</ol>";out.innerHTML=h}
+ catch(e){out.innerHTML='<div class="box e">'+e.message+"</div>"}
+ $("res").scrollIntoView({behavior:"smooth",block:"nearest"})};
+function stepRead(){const n=id=>$(id).value===""?null:+$(id).value;return{f:n("f75"),p:n("f475"),d10:n("d10"),d30:n("d30"),d60:n("d60"),cu:n("cu"),cc:n("cc")}}
+function stepClassify(w,p){const s=stepRead(),f=s.f;
+ if($("peat").checked)return{sym:"Pt",log:["Flagged as peat, so Pt."]};
+ if(f==null||f<0||f>100)throw Error("Enter % passing 75 µm (0 to 100).");
+ if(w!=null&&p==null)throw Error("Enter PI along with WL, or leave both blank.");
+ let gr=0,sa=100-f;
+ if(f<50){if(s.p==null)throw Error("Enter % passing 4.75 mm.");if(s.p<f||s.p>100)throw Error("% passing 4.75 mm must lie between the 75 µm value and 100.");gr=100-s.p;sa=s.p-f}
+ else if(s.p!=null&&s.p>=f&&s.p<=100){gr=100-s.p;sa=s.p-f}
+ return core({gr,sa,fi:f,D10:s.d10,D30:s.d30,D60:s.d60,Cu:s.cu,Cc:s.cc,wl:w,pi:p,org:$("org").checked,peat:false,log:[]})}
+function refresh(){const st=$("mode").value==="step";
+ $("dem").style.display=$("sv").style.display=st?"none":"";$("stp").style.display=st?"":"none";
+ if(!st){$("atb").style.display="";$("h4").textContent="";return}
+ const s=stepRead(),f=s.f,ok=f!=null&&f>=0&&f<=100,co=ok&&f<50;
+ $("h1").textContent=!ok?"Enter the % of soil passing the 75 µm sieve.":co?"Under 50% passes 75 µm, so this is a COARSE-GRAINED soil.":"50% or more passes 75 µm, so this is a FINE-GRAINED soil. Go to the plasticity step.";
+ $("s2").style.display=co?"":"none";
+ let h2="Enter the % passing 4.75 mm.",gv=null;
+ if(co&&s.p!=null){if(s.p<f||s.p>100)h2="Must be between "+f+" and 100.";else{const sh=(100-s.p)/(100-f)*100;gv=sh>50;h2="Gravel is "+sh.toFixed(1)+"% of the coarse fraction, so "+(gv?"GRAVEL (G).":"SAND (S).")}}
+ $("h2").textContent=h2;
+ $("s3").style.display=co&&f<=12?"":"none";
+ let h3="Enter D10, D30 and D60 (mm) from the grading curve.";
+ {const dd=s.d10&&s.d30&&s.d60,cu=dd?s.d60/s.d10:s.cu,cc=dd?s.d30*s.d30/(s.d10*s.d60):s.cc;if(cu!=null&&cc!=null)h3="Cu = "+cu.toFixed(2)+", Cc = "+cc.toFixed(2)+(gv==null?". Finish step 2 to judge.":(cu>=(gv?4:6)&&cc>=1&&cc<=3?": WELL graded.":": POORLY graded."))}
+ $("h3").textContent=h3;
+ $("atb").style.display=ok&&f>=5?"":"none";
+ $("h4").textContent=!ok?"":co?(f<=12?"Needed for the fines (5 to 12% passes 75 µm, dual symbol).":"Needed for the fines (more than 12% passes 75 µm)."):"Needed to place the soil on the plasticity chart."}
+load(0);["f75","f475","d10","d30","d60","cu","cc"].forEach(i=>$(i).oninput=refresh);$("mode").onchange=refresh;refresh();
+</script>
+</body>
+</html>
